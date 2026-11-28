@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uncle Warren's Formula</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a screening tool shown to judges, calm like a newspaper graphics desk, every number checkable by hand
+   IDEA a broker's contract note: each line of the score printed with its weight, rule and reason
+   PICTURE a zoomable world map, every country shaded by its score, the three doors deepest with arcs from Yerevan
+   COLOUR white ground, warm ink, an apricot field behind the map, one apricot scale from pale (weak) to deep (strong)
+   TYPE Manrope throughout, 800 for titles and the big score
+   LAYOUT tabs: Map, Country, Ranking, Formula, Method; phones get a bottom tab bar and the map first */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#14110e);--ink:light-dark(#1c1713,#f2ece5);--ink2:light-dark(#675e56,#a99f95);
+--rule:light-dark(#ebe4dc,#2f2923);--field:light-dark(#fde6cf,#2a1c11);--panel:light-dark(#ffffff,#1b1612);--alt:light-dark(#fbf7f3,#18140f);
+--apri:light-dark(#c75a12,#f08a3c);--ok:light-dark(#006c10,#53c556);--bad:light-dark(#b42727,#ff7b72);
+--r0:light-dark(#fcebdb,#2e251e);--r1:light-dark(#eb9a5a,#8f5328);--r2:light-dark(#5c2102,#ffc58c);
+--gate:light-dark(#a39a91,#6e665f);--none:light-dark(#f3eee8,#201b16);--in:light-dark(#6b625a,#b3aaa1);--edge:light-dark(#ffffff,#14110e);
+--door:light-dark(#5c2102,#ffc58c);--doori:light-dark(#ffffff,#1c1713)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--apri);text-underline-offset:3px}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,42px);font-weight:800}h2{font-size:clamp(24px,2.8vw,34px);font-weight:800}h3{font-size:19px;font-weight:700}
+p{margin:0}button,input,select{font:inherit;color:inherit}
+.muted{color:var(--ink2)}.small{font-size:14px}.num{font-variant-numeric:tabular-nums}.nw{white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.scroll{overflow-x:auto}
+/* top bar and tabs */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.topin{display:flex;align-items:center;gap:18px;padding:8px max(4vw,16px);max-width:1400px;margin:0 auto}
+.brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}.brand b{font-size:18px;font-weight:800}.brand span{font-size:14px;color:var(--ink2)}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tabs a{display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:700;color:var(--ink2)}
+.tabs a:hover{background:var(--field);color:var(--ink)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.tabs svg{width:18px;height:18px;flex:none}
+.tabs a span.ic{display:none}
+@media(max-width:760px){
+ .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}.brand span{display:none}.topin{justify-content:center}
+ .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:40;background:var(--panel);border-top:1px solid var(--rule);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+ .tabs a{flex-direction:column;gap:2px;font-size:12px;padding:6px 4px;min-width:60px;min-height:48px;justify-content:center}
+ .tabs a span.ic{display:block}
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+.view{display:none;padding:clamp(18px,3vw,40px) max(4vw,16px) 48px;max-width:1400px;margin:0 auto}
+.view.on{display:block}
+.vhead{max-width:900px}.vhead p{margin-top:8px;font-size:16.5px}
+button:focus-visible,a:focus-visible,summary:focus-visible,tr:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--apri) 55%,transparent);outline-offset:2px}
+/* map view */
+#v-map{max-width:none;padding-top:clamp(14px,2vw,26px);background:var(--field);min-height:calc(100vh - 54px)}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:14px;max-width:1400px;margin-inline:auto;align-items:start}
+#v-map .vhead{max-width:1400px;margin:0 auto}
+@media(max-width:1000px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:10px}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:14px;padding:4px 4px 8px}
+.legend .sc{display:flex;align-items:center;gap:8px}
+.grad{width:min(220px,40vw);height:12px;border-radius:6px;background:linear-gradient(90deg in oklab,var(--r0),var(--r1),var(--r2));border:1px solid var(--rule)}
+.legend .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);width:min(220px,40vw)}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid var(--rule);vertical-align:-2px;margin-right:6px}
+.legend label{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;min-height:32px}
+.legend input{width:18px;height:18px;accent-color:var(--apri)}
+.fig{position:relative;aspect-ratio:1000/520;width:100%;border-radius:8px;overflow:hidden;background:var(--panel)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.fig svg.drag{cursor:grabbing}
+.fig .c{stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
+.fig .c:hover{stroke:var(--ink);stroke-width:1.4}
+.fig .dr{stroke:var(--ink)!important;stroke-width:1.4!important}
+.fig .selc{stroke:var(--ink)!important;stroke-width:2.6!important}
+.fig .arc{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.75}
+.fig .lab{font-family:Manrope,sans-serif;font-weight:700;font-size:calc(var(--fs,13px) * var(--k,1));fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:calc(4px * var(--k,1));stroke-linejoin:round;pointer-events:none}
+.fig .lab .s{font-weight:800}
+@media(max-width:600px){.fig svg{--fs:26px}}
+.figwrap{position:relative}.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:6}
+@media(max-width:600px){.zoom{position:static;flex-direction:row;justify-content:flex-end;margin:0 0 6px}.zoom button{width:44px;height:40px}.zhint{display:none}}
+.zoom button{width:40px;height:40px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);font-size:20px;font-weight:700;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.zoom button:hover{border-color:var(--apri)}
+.zhint{position:absolute;left:8px;bottom:8px;font-size:12px;color:var(--ink2);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 8px;border-radius:6px;pointer-events:none}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--panel);border:1px solid var(--rule);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:8px 10px;font-size:14px;max-width:240px}
+.tip[hidden]{display:none}
+.cap{font-size:13px;color:var(--ink2);margin:8px 4px 2px}
+.side{display:grid;gap:14px}
+.mini h3{font-size:22px;font-weight:800;margin-top:8px}
+.big{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1}.big small{font-size:18px;color:var(--ink2);font-weight:700;letter-spacing:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.toplist{list-style:none;margin:8px 0 0;padding:0}
+.toplist li button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:9px 2px;cursor:pointer;min-height:44px}
+.toplist li button:hover{background:var(--field)}
+.toplist .chip{width:14px;height:14px;border-radius:3px}
+.pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap;border:1px solid var(--rule);background:var(--panel)}
+.pill.Door{background:var(--door);color:var(--doori);border-color:transparent}
+.pill.Option{background:var(--r1);color:#1c1713;border-color:transparent}
+.pill.Gate{background:var(--gate);color:light-dark(#fff,#1c1713);border-color:transparent}
+.pill.In{background:var(--in);color:light-dark(#fff,#1c1713);border-color:transparent}
+/* bars */
+.bars{margin-top:14px;display:grid;gap:10px}
+.bar .lab2{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.bar .tr{height:10px;border-radius:5px;background:var(--rule);margin-top:4px;overflow:hidden}.bar .fl{height:100%;border-radius:5px;background:var(--r1)}
+.bar.weak .fl{background:var(--door)}
+@media(prefers-reduced-motion:no-preference){.bar .fl{transition:width .5s ease}}
+/* country view */
+.ex{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:18px;margin-top:18px;align-items:start}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}}
+label.l{font-size:14px;font-weight:600}
+.picker{display:flex;gap:8px;margin-top:6px}
+.picker button{flex:none;width:44px;height:48px;border:1px solid var(--rule);background:var(--panel);border-radius:8px;font-size:20px;cursor:pointer}
+.picker input{flex:1;height:48px;padding:0 14px;font-size:17px;font-weight:600;border:1.5px solid var(--ink2);border-radius:8px;background:var(--panel)}
+.card h3{font-size:26px;font-weight:800;margin:14px 0 6px}
+.score{font-size:clamp(50px,6vw,66px);font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:10px}.score small{font-size:20px;color:var(--ink2);font-weight:700;letter-spacing:0}
+.ranks{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:14px}
+.gl{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:15px}
+.gl b{flex:none;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:13px;color:#fff}
+.gl .y{background:var(--ok)}.gl .n{background:var(--bad)}
+.bridge{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--alt);font-size:15px}
+.bridge div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.bridge div:last-child{border-top:1px solid var(--rule);margin-top:4px;padding-top:6px;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;font-weight:700;color:var(--ink2)}td.r,th.r{text-align:right}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}.dots i{width:10px;height:10px;border-radius:2px;background:var(--rule)}.dots i.on{background:var(--r1)}
+.src{font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid var(--rule);white-space:nowrap;color:var(--ink2)}.src.team{border-color:var(--r1);color:var(--ink)}
+/* ranking */
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 10px;align-items:end}
+.filters>div{display:flex;flex-direction:column;gap:4px}
+.filters input,.filters select{height:44px;padding:0 10px;border:1px solid var(--ink2);border-radius:8px;background:var(--panel);font-size:16px}
+#rank tbody tr{cursor:pointer}#rank tbody tr:hover{background:var(--field)}
+#rank th button{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.sq{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid var(--rule)}
+/* formula and method */
+.fcard{margin-top:18px;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:clamp(18px,3vw,34px)}
+.fk{font-size:14px;font-weight:700;color:var(--ink2);margin:0 0 12px}
+.fmain{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 14px;font-size:clamp(28px,4.2vw,50px);font-weight:800;letter-spacing:-.02em;line-height:1.1;padding-bottom:24px;border-bottom:1px solid var(--rule);margin-bottom:20px}
+.fmain .ft{display:inline-flex;flex-direction:column;align-items:center;gap:8px}
+.fmain .fx{padding:4px 14px;border-radius:10px;background:var(--field);white-space:nowrap}
+.fmain .fx.plain{background:none;padding-inline:0}
+.fmain .fo{padding-top:4px}
+.fmain small{font-size:13px;font-weight:600;color:var(--ink2);letter-spacing:0;max-width:150px;text-align:center;line-height:1.3}
+.fo{color:var(--ink2);font-weight:500}
+.fcard sup,.wx sup,.fdefs sup{font-size:.55em;vertical-align:super;line-height:0;margin-left:1px}
+.fsub{display:grid;gap:12px;font-size:clamp(18px,2.1vw,23px);font-weight:600;margin-bottom:26px}
+.fline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;font-weight:600;white-space:nowrap}
+.frac>span:first-child{padding:0 8px 6px;border-bottom:2px solid currentColor}
+.frac>span:last-child{padding-top:6px}
+.fgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.fg{border-radius:12px;padding:16px;border:1px solid var(--rule);background:var(--alt)}
+.fg h4{margin:0 0 14px;font-size:17px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fg h4 span:last-child{font-size:14px;color:var(--ink2);font-weight:700}
+.fg .fline{font-size:clamp(18px,1.9vw,21px)}
+.fcard i,.fleg i{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:italic;font-weight:700;font-size:1.08em}
+.fleg{margin-top:14px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.g1{color:var(--door)}.g2{color:var(--apri)}.g3{color:light-dark(#7a5c3a,#d9b98f)}
+.wx{display:grid;gap:14px;margin-top:14px;font-size:17px}
+.wx .frac{font-size:15px}
+.wres{padding-top:10px;border-top:1px solid var(--rule)}
+.big2{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.fdefs{display:none}
+@media(max-width:600px){.fmain{font-size:21px;gap:6px;flex-wrap:nowrap;align-items:center;padding-bottom:14px;margin-bottom:0;border-bottom:0}.fmain small{display:none}.fmain .fx{padding:2px 6px;border-radius:7px}.fmain .fo{padding-top:0}
+.fdefs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0 0 20px;padding:12px 0 18px;border-bottom:1px solid var(--rule);font-size:14px}.fdefs dt{font-weight:800}.fdefs dd{margin:0;color:var(--ink2)}.fsub{font-size:17px}}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:18px}
+pre{background:var(--alt);border:1px solid var(--rule);border-radius:8px;padding:14px;font-size:15px;line-height:1.6;overflow-x:auto;margin:12px 0 0}
+.steps{margin:10px 0 0;padding-left:20px}.steps li{margin:6px 0}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.stat div{padding:14px;border:1px solid var(--rule);border-radius:10px;background:var(--alt)}.stat b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em}
+.note{border-left:3px solid var(--apri);padding:8px 12px;background:var(--alt);border-radius:0 8px 8px 0;margin-top:14px}
+footer{padding:20px max(4vw,16px);border-top:1px solid var(--rule);font-size:13px;color:var(--ink2);max-width:1400px;margin:0 auto}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--ink2);font-weight:600}.stack td:empty{display:none}.big{font-size:44px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="topin">
+<div class="brand"><b>Uncle Warren's Formula</b><span>Apricot Capital · Team Rise</span></div>
+<nav class="tabs" aria-label="Sections">
+<a href="#map"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span>Map</a>
+<a href="#country"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>Country</a>
+<a href="#ranking"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Ranking</a>
+<a href="#formula"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5h14M5 12h8M5 19h14M16 9l4 6M20 9l-4 6"/></svg></span>Formula</a>
+<a href="#method"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></span>Method</a>
+</nav></div></header>
+
+<main>
+<section class="view" id="v-map" aria-labelledby="h-map">
+<div class="vhead"><h1 id="h-map">Of 198 countries, three doors stand out: Kazakhstan, South Africa and Cyprus</h1>
+<p>Every country is shaded by its score on the same 10 weighted criteria: the stronger the colour, the better the option. Zoom and drag the map; tap a country to see its result.</p></div>
+<div class="mapgrid">
+<div class="mapbox">
+<div class="legend">
+<div class="sc"><span class="small" style="font-weight:600">Score</span><div><div class="grad" aria-hidden="true"></div><div class="ends"><span id="lo">15</span><span>weaker · better</span><span id="hi">86</span></div></div></div>
+<span><i class="sw" style="background:repeating-linear-gradient(135deg,var(--gate) 0 1px,var(--none) 1px 5px)"></i>Fails test 1</span>
+<span><i class="sw" style="background:var(--in)"></i>Already in</span>
+<label><input type="checkbox" id="reach"> Stripe what our doors reach</label>
+</div>
+<div class="figwrap"><div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset zoom" style="font-size:15px">⟲</button></div>
+<div class="fig" id="fig"><svg id="mapsvg" viewBox="0 0 1000 520" role="img" aria-label="World map shaded by Uncle Warren's Formula score"></svg>
+<div class="zhint" id="zhint">Scroll or pinch to zoom · drag to move</div>
+<div class="tip" id="tip" hidden></div></div></div>
+<p class="cap">Dashed lines run from Yerevan to our three doors, which have a dark outline. Small countries show as dots. Use + and −, scroll, or pinch to zoom; drag to move. Countries that fail test 1 (sanctions, war, currency traps or our own red lines) are hatched. Armenia, the UAE and Hong Kong are grey: Apricot is already there.</p>
+</div>
+<div class="side">
+<div class="panel mini" id="mini"></div>
+<div class="panel"><h3>Top of the ranking</h3><p class="small muted">Markets we could enter on their own</p><ul class="toplist" id="toplist"></ul></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-country" aria-labelledby="h-country">
+<div class="vhead"><h2 id="h-country">Every line of a country's score</h2>
+<p>Pick a country, or tap it on the map. You see the gate, the three group scores, how the margin of safety moves the result, and each criterion with its weight and reason.</p></div>
+<div class="ex">
+<div class="panel card">
+<label class="l" for="pick">Country</label>
+<div class="picker"><button id="prev" aria-label="Previous country by score">‹</button><input id="pick" list="clist" autocomplete="off" placeholder="Type a country"><datalist id="clist"></datalist><button id="next" aria-label="Next country by score">›</button></div>
+<div id="card"></div>
+</div>
+<div class="panel">
+<h3 id="ctitle">The 10 criteria</h3>
+<p class="small muted" id="csub" style="margin-top:4px"></p>
+<div class="scroll" style="margin-top:8px"><table class="stack" id="crit"><thead><tr><th>Criterion</th><th class="r">Weight</th><th>Score</th><th class="r">Points</th><th>Why</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-ranking" aria-labelledby="h-ranking">
+<div class="vhead"><h2 id="h-ranking">All 198 countries and their results</h2>
+<p>Two ranks. <b>On its own</b> counts only markets we could enter by themselves: they pass the gate and none of our doors reaches them already. <b>World</b> ranks every country that passes the gate by its score. Tap a row for the full breakdown.</p></div>
+<div class="filters">
+<div><label class="l" for="q">Search</label><input id="q" placeholder="Country"></div>
+<div><label class="l" for="fs">Show</label><select id="fs"></select></div>
+<div><label class="l" for="fr">Region</label><select id="fr"><option value="">All regions</option></select></div>
+<div><label class="l" for="so">Sort by</label><select id="so"><option value="srank">Rank on its own</option><option value="wrank">World rank</option><option value="name">Country name</option><option value="MS">Money that stays</option><option value="RW">Right to win</option><option value="EN">Easy entry</option></select></div>
+<p class="small muted" id="count" style="margin-left:auto;align-self:center"></p>
+</div>
+<div class="scroll"><table class="stack" id="rank"><thead><tr>
+<th class="r">On its own</th><th class="r">World</th><th>Country</th><th>Result</th>
+<th class="r">Money</th><th class="r">Win</th><th class="r">Entry</th><th class="r">Score</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="view" id="v-formula" aria-labelledby="h-formula">
+<div class="vhead"><h2 id="h-formula">The formula: 10 criteria, three groups, one margin of safety</h2>
+<p>Uncle Warren trusts a formula only if every weight is on the table, so here is all of it. Each criterion is scored 1 to 5. The tests decide; the formula ranks.</p></div>
+<div class="fcard">
+<p class="fk">The score</p>
+<div class="fmain" role="math" aria-label="Score equals G times 20 times Avg to the power 0.7 times Min to the power 0.3">
+<span class="ft"><span class="fx plain">Score</span></span><span class="fo">=</span>
+<span class="ft"><span class="fx">G</span><small>Gate (test 1): 1 or 0</small></span><span class="fo">×</span>
+<span class="ft"><span class="fx">20</span><small>Turns a perfect 5 into 100</small></span><span class="fo">×</span>
+<span class="ft"><span class="fx">Avg<sup>0.7</sup></span><small>Weighted average of the three groups: 70% of the score</small></span><span class="fo">×</span>
+<span class="ft"><span class="fx">Min<sup>0.3</sup></span><small>Weakest group: 30%, the margin of safety</small></span>
+</div>
+<dl class="fdefs"><dt>G</dt><dd>Gate (test 1): 1 or 0</dd><dt>20</dt><dd>Turns a perfect 5 into 100</dd><dt>Avg<sup>0.7</sup></dt><dd>Weighted average of the three groups: 70% of the score</dd><dt>Min<sup>0.3</sup></dt><dd>Weakest group: 30%, the margin of safety</dd></dl>
+<div class="fsub">
+<div class="fline"><b>Avg</b><span class="fo">=</span><span>0.40 × <b class="g1">Money</b></span><span class="fo">+</span><span>0.35 × <b class="g2">Win</b></span><span class="fo">+</span><span>0.25 × <b class="g3">Entry</b></span></div>
+<div class="fline"><b>Min</b><span class="fo">=</span><span>the weakest of <b class="g1">Money</b>, <b class="g2">Win</b> and <b class="g3">Entry</b></span></div>
+</div>
+<p class="fk">The three groups, each criterion scored 1 to 5</p>
+<div class="fgroups">
+<div class="fg"><h4><span class="g1">Money that stays</span><span>40% · test 2</span></h4>
+<div class="fline"><b class="g1">Money</b><span class="fo">=</span><span class="frac"><span>12<i>W</i> + 9<i>O</i> + 9<i>A</i> + 10<i>D</i></span><span>40</span></span></div>
+<p class="fleg"><i>W</i> wealth pool · <i>O</i> free and keen to invest abroad · <i>A</i> pays for advice · <i>D</i> durability</p></div>
+<div class="fg"><h4><span class="g2">Right to win</span><span>35% · test 3</span></h4>
+<div class="fline"><b class="g2">Win</b><span class="fo">=</span><span class="frac"><span>10<i>G</i> + 8<i>N</i> + 7<i>H</i> + 10<i>R</i></span><span>35</span></span></div>
+<p class="fleg"><i>G</i> gap the giants leave · <i>N</i> network or diaspora · <i>H</i> link to our hubs · <i>R</i> door to neighbours</p></div>
+<div class="fg"><h4><span class="g3">Easy, cheap entry</span><span>25%</span></h4>
+<div class="fline"><b class="g3">Entry</b><span class="fo">=</span><span class="frac"><span>17<i>E</i> + 8<i>T</i></span><span>25</span></span></div>
+<p class="fleg"><i>E</i> step-by-step entry · <i>T</i> tax and running cost</p></div>
+</div>
+</div>
+<div class="grid2">
+<div class="panel"><h3>What each part does</h3>
+<ol class="steps">
+<li><b>Gate G</b> is 1 or 0. It is test 1, allowed and safe: not Armenia, the UAE or Hong Kong (we are already there), no sanctions, no war, no currency trap. Fail it and the score is 0, whatever the rest.</li>
+<li><b>Group scores</b> are plain weighted averages of their criteria, so you can check them by hand.</li>
+<li><b>× 20</b> turns a perfect 5 into 100.</li>
+<li><b>Margin of safety.</b> 70% of the score is the normal average; 30% comes from the weakest group. A market that is rich but almost impossible to enter is pulled down; one with no weak group keeps nearly all of its average.</li></ol></div>
+<div class="panel"><h3>Worked example: Kazakhstan</h3>
+<p class="small muted" style="margin-top:6px">Scores: W 4 · O 5 · A 4 · D 3 · G 4 · N 4 · H 5 · R 5 · E 5 · T 5</p>
+<div class="wx">
+<div class="fline"><b class="g1">Money</b><span class="fo">=</span><span class="frac"><span>12×4 + 9×5 + 9×4 + 10×3</span><span>40</span></span><span class="fo">=</span><b>3.98</b></div>
+<div class="fline"><b class="g2">Win</b><span class="fo">=</span><span class="frac"><span>10×4 + 8×4 + 7×5 + 10×5</span><span>35</span></span><span class="fo">=</span><b>4.49</b></div>
+<div class="fline"><b class="g3">Entry</b><span class="fo">=</span><span class="frac"><span>17×5 + 8×5</span><span>25</span></span><span class="fo">=</span><b>5.00</b></div>
+<div class="fline"><b>Avg</b><span class="fo">=</span><span>0.40×3.98 + 0.35×4.49 + 0.25×5.00</span><span class="fo">=</span><b>4.41</b></div>
+<div class="fline"><b>Min</b><span class="fo">=</span><span>3.98 (money that stays)</span></div>
+<div class="fline wres"><b>Score</b><span class="fo">=</span><span>1 × 20 × 4.41<sup>0.7</sup> × 3.98<sup>0.3</sup></span><span class="fo">=</span><b class="big2">85.5</b></div>
+</div>
+<p class="note small">Why the margin of safety matters: the USA scores a perfect 5.00 on money that stays but only 1.32 on entry. A plain average would give it 61.8; the margin of safety takes it to 47.9.</p>
+</div>
+</div>
+<div class="panel" style="margin-top:16px"><h3>The 10 criteria, their weights, and the rule for countries outside our long list</h3>
+<p class="small muted" style="margin-top:4px">The 20 markets on our long list (deck appendix A1) carry the team's scores. Every other country is scored by the rule shown, from global data, set so it matches the team's scoring on the long list as closely as possible.</p>
+<div class="scroll" style="margin-top:8px"><table class="stack" id="wtab"><thead><tr><th>Criterion</th><th>Group</th><th class="r">Weight</th><th>What it measures</th><th>Rule for other countries</th></tr></thead><tbody></tbody></table></div></div>
+<div class="grid2">
+<div class="panel"><h3>One door opens its neighbours</h3>
+<p style="margin-top:8px">Markets a door already reaches are not entered again on their own, the same reason our deck gives for France and Lithuania. They keep their own score on the map, but are left out of the "on its own" ranking.</p>
+<ul class="steps"><li><b>Cyprus:</b> the other 29 EEA markets, by passport</li><li><b>South Africa:</b> Namibia, Lesotho and Eswatini (rand area) and Botswana</li><li><b>Kazakhstan:</b> Uzbekistan from Astana in 2029, and Tajikistan</li></ul>
+<p class="small muted" style="margin-top:8px" id="reachstat"></p></div>
+<div class="panel"><h3>How robust the ranking is</h3><div class="stat" id="stats"></div></div>
+</div>
+</section>
+
+<section class="view" id="v-method" aria-labelledby="h-method">
+<div class="vhead"><h2 id="h-method">Method, data and what to keep in mind</h2></div>
+<div class="grid2">
+<div class="panel"><h3>Where the numbers come from</h3><ul class="steps">
+<li>Team scores for the 20 long-list markets: our solution deck, slides 14 to 22 and appendix A1, with the facts cited there.</li>
+<li>Wealth: UBS Global Wealth Report 2026, or our estimate where UBS has no figure.</li>
+<li>Stability: World Bank governance indicators (rule of law), Damodaran country risk premiums (Jan 2026), IMF World Economic Outlook.</li>
+<li>Advice culture: S&amp;P Global FinLit survey and our defaults by income group.</li>
+<li>Licences, capital and tax: regulators' rulebooks for researched markets; estimates by income group elsewhere.</li>
+<li>Diaspora: case Exhibit 14. Map shapes: Natural Earth (world-atlas, 1:110m).</li></ul></div>
+<div class="panel"><h3>Keep in mind</h3><ul class="steps">
+<li>The scores are judgment, and the weights follow our own tests and entry rule. That is why every weight and reason is shown.</li>
+<li>Countries outside the long list are screened by rule, not researched one by one. Research one before acting on it.</li>
+<li>South Africa (77.8) and Cyprus (77.0) are close; with equal weights Cyprus comes second. Both are doors either way.</li>
+<li>Some EU members score in the mid 60s on their own. Our Cyprus licence reaches them by passport, so they count for the Cyprus door, not as separate entries.</li>
+<li>The formula ranks; the three tests and the gates decide.</li></ul></div>
+</div>
+</section>
+</main>
+<footer>Uncle Warren's Formula · Team Rise, CaseKey 2026 Grand Finale · Apricot Capital: Where Next? · Model <span id="ver"></span>. The questions and the formula are our team's work, in the spirit of Warren Buffett's published letters; they are not Mr Buffett's.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=x=>(+x).toFixed(1),f2=x=>(+x).toFixed(2);
+const GN={MS:'Money that stays',RW:'Right to win',EN:'Easy, cheap entry'};
+const VIEWS=['map','country','ranking','formula','method'];
+let M,C,MAP,by={},sel='KAZ',LO=15,HI=86;
+const kind=x=>x.status==='Already in'?'In':!x.gate?'Gate':x.status;
+function fillOf(x){
+ if(!x)return 'var(--none)';const k=kind(x);if(k==='In')return 'var(--in)';if(k==='Gate')return 'url(#hatch)';
+ const t=Math.max(0,Math.min(1,(x.uwf-LO)/(HI-LO)));
+ return t<.5?`color-mix(in oklab, var(--r1) ${Math.round(t*200)}%, var(--r0))`:`color-mix(in oklab, var(--r2) ${Math.round((t-.5)*200)}%, var(--r1))`;
+}
+function resultText(x){
+ if(x.status==='Door')return x.status_note;if(x.status==='Option')return 'Option';
+ if(x.status==='Already in')return 'Already in';if(!x.gate)return 'Fails test 1';
+ if(x.status==='Through a door')return 'Reached through '+(x.door==='CYP'?'Cyprus':x.door==='ZAF'?'South Africa':'Kazakhstan');
+ if(x.status==='Out')return (x.status_note||'Out').replace(/:.*/,'');
+ return x.uwf>=50?'Scores 50 or more':'Scores under 50';
+}
+const pillCls=x=>{const k=kind(x);return k==='Door'?'Door':k==='Option'?'Option':k==='Gate'?'Gate':k==='In'?'In':''};
+const pill=x=>`<span class="pill ${pillCls(x)}">${esc(resultText(x))}</span>`;
+const scoreTxt=x=>x.gate?f1(x.uwf):'0';
+Promise.all(['data/model.json','data/countries.json','data/map.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([m,c,mp])=>{
+ M=m;C=c;MAP=mp;C.forEach(x=>by[x.iso3]=x);
+ C.filter(x=>x.gate&&x.status!=='Through a door').sort((a,b)=>b.uwf-a.uwf).forEach((x,i)=>x.srank=i+1);
+ C.filter(x=>x.gate&&x.status!=='Already in').sort((a,b)=>b.uwf-a.uwf).forEach((x,i)=>x.wrank=i+1);
+ const sc=C.filter(x=>x.gate&&x.status!=='Already in').map(x=>x.uwf);LO=Math.floor(Math.min(...sc));HI=Math.ceil(Math.max(...sc));
+ init();
+}).catch(()=>{$('#fig').insertAdjacentHTML('beforeend','<div class="tip">The data did not load. Reload the page.</div>')});
+function init(){
+ $('#ver').textContent=M.version+', '+M.updated;$('#lo').textContent=LO;$('#hi').textContent=HI;
+ drawMap();setupZoom();
+ const top=C.filter(x=>x.srank).sort((a,b)=>a.srank-b.srank).slice(0,8);
+ $('#toplist').innerHTML=top.map(x=>`<li><button data-iso="${esc(x.iso3)}"><span class="num muted">${x.srank}</span><span><i class="chip sq" style="background:${fillOf(x)}"></i><b>${esc(x.name)}</b> <span class="small muted">${esc(x.status==='Door'?x.status_note.replace(/ ·.*/,''):x.status==='Option'?'Option':'')}</span></span><b class="num">${f1(x.uwf)}</b></button></li>`).join('');
+ $('#toplist').onclick=e=>{const b=e.target.closest('[data-iso]');if(b)select(b.dataset.iso)};
+ $('#clist').innerHTML=[...C].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${esc(x.name)}">`).join('');
+ $('#pick').addEventListener('change',e=>{const x=C.find(y=>y.name.toLowerCase()===e.target.value.trim().toLowerCase());if(x)select(x.iso3)});
+ const order=()=>[...C].sort((a,b)=>(b.gate?b.uwf:-1)-(a.gate?a.uwf:-1)||a.name.localeCompare(b.name));
+ $('#prev').onclick=()=>{const o=order(),i=o.findIndex(x=>x.iso3===sel);select(o[(i-1+o.length)%o.length].iso3)};
+ $('#next').onclick=()=>{const o=order(),i=o.findIndex(x=>x.iso3===sel);select(o[(i+1)%o.length].iso3)};
+ $('#wtab tbody').innerHTML=M.criteria.map(c=>`<tr><td><b>${esc(c.k)}</b> ${esc(c.name)}</td><td>${esc(GN[c.group])}</td><td class="r num">${c.weight}</td><td>${esc(c.what)}</td><td class="small">${esc(c.rule)}</td></tr>`).join('');
+ const s=M.stress,pc=x=>Math.round(x*1000)/10+'%';
+ $('#stats').innerHTML=`<div><b>${pc(s.weights_doors_top3)}</b><span class="small">of ${s.runs.toLocaleString()} runs keep our three doors on top when every weight moves by up to ±30% and the margin of safety moves between 0.5 and 0.9</span></div><div><b>${pc(s.weights_doors_and_options)}</b><span class="small">also keep Uruguay and Malaysia 4th and 5th</span></div><div><b>${pc(s.scores_doors_top3)}</b><span class="small">keep the doors on top when every score of all ${s.candidates} standalone markets moves randomly by −1, 0 or +1</span></div>`;
+ const rc=C.filter(x=>x.door==='CYP');$('#reachstat').textContent=`The ${rc.length} markets the Cyprus passport reaches score ${f1(rc.reduce((a,x)=>a+x.uwf,0)/rc.length)} on average on their own: one licence opens all of them.`;
+ $('#fr').insertAdjacentHTML('beforeend',[...new Set(C.map(x=>x.region))].sort().map(r=>`<option>${esc(r)}</option>`).join(''));
+ $('#fs').innerHTML=[['','All countries'],['own','Markets we could enter on their own'],['Door','Our doors'],['Option','Our options'],['Through','Reached through a door'],['Out','Out (long list)'],['Gate','Fails test 1'],['In','Already in']].map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+ ['q','fs','fr','so'].forEach(i=>$('#'+i).addEventListener('input',table));
+ $('#rank tbody').onclick=e=>{const t=e.target.closest('tr[data-iso]');if(t){select(t.dataset.iso);go('country')}};
+ $('#rank tbody').onkeydown=e=>{if(e.key==='Enter'){const t=e.target.closest('tr[data-iso]');if(t){select(t.dataset.iso);go('country')}}};
+ $('#reach').onchange=e=>{$('#reachg').style.display=e.target.checked?'':'none'};
+ table();select('KAZ');route();
+ addEventListener('hashchange',route);
+}
+function go(v){if(location.hash!=='#'+v)location.hash=v;else route()}
+function route(){
+ let v=location.hash.slice(1);if(!VIEWS.includes(v))v='map';
+ VIEWS.forEach(n=>{$('#v-'+n).classList.toggle('on',n===v);const a=document.querySelector(`.tabs a[href="#${n}"]`);if(n===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ window.scrollTo(0,0);
+}
+function drawMap(){
+ const svg=$('#mapsvg'),P=MAP.paths,pts=MAP.pts;const doors=['KAZ','ZAF','CYP'];
+ let s=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--none)"/><rect width="1" height="6" fill="var(--gate)"/></pattern>
+ <pattern id="rp" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="7" fill="var(--panel)" opacity=".85"/></pattern></defs><g id="land">`;
+ for(const iso in P){const x=by[iso];s+=x?`<path class="c${doors.includes(iso)?' dr':''}" data-iso="${esc(iso)}" d="${P[iso]}" style="fill:${fillOf(x)}"/>`:`<path d="${P[iso]}" style="fill:var(--none)" stroke="var(--edge)" stroke-width=".5" vector-effect="non-scaling-stroke"/>`}
+ s+='</g><g id="dots">';
+ for(const x of C){if(P[x.iso3]||!pts[x.iso3])continue;const [px,py]=pts[x.iso3];s+=`<circle class="c" data-iso="${esc(x.iso3)}" data-r="3.6" cx="${px}" cy="${py}" r="3.6" style="fill:${fillOf(x)}"/>`}
+ s+='</g><g id="reachg" style="display:none;pointer-events:none">';
+ for(const x of C){if(x.status==='Through a door'&&P[x.iso3])s+=`<path d="${P[x.iso3]}" fill="url(#rp)"/>`}
+ s+='</g><g id="arcs">';
+ const o=pts.ARM,L=[['KAZ',0,-16,'middle'],['ZAF',16,6,'start'],['CYP',-14,-10,'end']];
+ for(const [i,dx,dy,an] of L){const t=pts[i];if(!o||!t)continue;const mx=(o[0]+t[0])/2,my=(o[1]+t[1])/2,vx=t[0]-o[0],vy=t[1]-o[1],len=Math.hypot(vx,vy)||1,k=Math.min(60,len*.25),sg=i==='ZAF'?-1:1;
+  s+=`<path class="arc" d="M${o[0]},${o[1]} Q${mx-vy/len*k*sg},${my+vx/len*k*sg} ${t[0]},${t[1]}"/><text class="lab" data-x="${t[0]}" data-y="${t[1]}" data-dx="${dx}" data-dy="${dy}" x="${t[0]+dx}" y="${t[1]+dy}" text-anchor="${an}">${esc(by[i].name)} <tspan class="s">${f1(by[i].uwf)}</tspan></text>`}
+ if(o)s+=`<circle id="yvn" cx="${o[0]}" cy="${o[1]}" r="4.5" fill="var(--ink)" stroke="var(--panel)" stroke-width="2" vector-effect="non-scaling-stroke"/><text class="lab" data-x="${o[0]}" data-y="${o[1]}" data-dx="8" data-dy="16" x="${o[0]+8}" y="${o[1]+16}">Yerevan</text>`;
+ svg.innerHTML=s+'</g>';
+}
+function setupZoom(){
+ const svg=$('#mapsvg'),fig=$('#fig'),tip=$('#tip'),W0=1000,H0=520,MAXZ=14;
+ const vb={x:0,y:0,w:W0,h:H0};
+ const apply=()=>{svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const k=vb.w/W0;svg.style.setProperty('--k',k);
+  svg.querySelectorAll('#dots circle').forEach(c=>c.setAttribute('r',(3.6*Math.pow(k,.75)).toFixed(2)));
+  const hp=$('#hatch'),rp=$('#rp');if(hp){hp.setAttribute('width',6*k);hp.setAttribute('height',6*k);hp.children[0].setAttribute('width',6*k);hp.children[0].setAttribute('height',6*k);hp.children[1].setAttribute('width',1*k);hp.children[1].setAttribute('height',6*k)}
+  if(rp){rp.setAttribute('width',7*k);rp.setAttribute('height',7*k);rp.children[0].setAttribute('width',2.2*k);rp.children[0].setAttribute('height',7*k)}
+  const y=$('#yvn');if(y)y.setAttribute('r',(4.5*k).toFixed(2));
+  svg.querySelectorAll('.lab').forEach(t=>{t.setAttribute('x',+t.dataset.x+t.dataset.dx*k);t.setAttribute('y',+t.dataset.y+t.dataset.dy*k)});
+  $('#zhint').style.display=k<.999?'none':''};
+ const clamp=()=>{vb.w=Math.min(W0,Math.max(W0/MAXZ,vb.w));vb.h=vb.w*H0/W0;vb.x=Math.min(W0-vb.w,Math.max(0,vb.x));vb.y=Math.min(H0-vb.h,Math.max(0,vb.y))};
+ const toSvg=(cx,cy)=>{const b=svg.getBoundingClientRect();return [vb.x+(cx-b.left)/b.width*vb.w,vb.y+(cy-b.top)/b.height*vb.h]};
+ const zoomAt=(f,px,py)=>{const nw=Math.min(W0,Math.max(W0/MAXZ,vb.w/f)),r=nw/vb.w;vb.x=px-(px-vb.x)*r;vb.y=py-(py-vb.y)*r;vb.w=nw;clamp();apply()};
+ $('#zin').onclick=()=>zoomAt(1.6,vb.x+vb.w/2,vb.y+vb.h/2);
+ $('#zout').onclick=()=>zoomAt(1/1.6,vb.x+vb.w/2,vb.y+vb.h/2);
+ $('#zreset').onclick=()=>{vb.x=0;vb.y=0;vb.w=W0;clamp();apply()};
+ svg.addEventListener('wheel',e=>{e.preventDefault();const [px,py]=toSvg(e.clientX,e.clientY);zoomAt(Math.exp(-e.deltaY*.0016),px,py)},{passive:false});
+ const ptr=new Map();let st=null,moved=false,pinch=null;
+ svg.addEventListener('pointerdown',e=>{if(e.isPrimary)ptr.clear();try{svg.setPointerCapture(e.pointerId)}catch(_){};ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===1){st={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y};moved=false}
+  if(ptr.size===2){const [a,b]=[...ptr.values()];const mid=toSvg((a.x+b.x)/2,(a.y+b.y)/2);pinch={d:Math.hypot(a.x-b.x,a.y-b.y),w:vb.w,mid};moved=true}});
+ svg.addEventListener('pointermove',e=>{
+  if(ptr.has(e.pointerId)){ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});tip.hidden=true;
+   if(ptr.size===2&&pinch){const [a,b]=[...ptr.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const f=d/pinch.d;const nw=Math.min(W0,Math.max(W0/MAXZ,pinch.w/f));const r=nw/vb.w;vb.x=pinch.mid[0]-(pinch.mid[0]-vb.x)*r;vb.y=pinch.mid[1]-(pinch.mid[1]-vb.y)*r;vb.w=nw;clamp();apply();return}
+   if(ptr.size===1&&st){const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.hypot(dx,dy)>5){moved=true;svg.classList.add('drag')}
+    if(moved){const b=svg.getBoundingClientRect();vb.x=st.vx-dx/b.width*vb.w;vb.y=st.vy-dy/b.height*vb.h;clamp();apply()}}
+   return}
+  if(e.pointerType!=='mouse')return;
+  const t=e.target.closest('[data-iso]');if(!t){tip.hidden=true;return}const x=by[t.dataset.iso];
+  tip.innerHTML=`<b>${esc(x.name)}</b> <span class="num" style="font-weight:800;margin-left:4px">${scoreTxt(x)}</span><br>${pill(x)}${x.srank?`<br><span class="small muted">Rank ${x.srank} on its own</span>`:''}`;
+  tip.hidden=false;const r=fig.getBoundingClientRect();let lx=e.clientX-r.left+14,ly=e.clientY-r.top+14;
+  if(lx+tip.offsetWidth>r.width)lx=e.clientX-r.left-tip.offsetWidth-14;if(ly+tip.offsetHeight>r.height)ly=e.clientY-r.top-tip.offsetHeight-14;tip.style.left=Math.max(0,lx)+'px';tip.style.top=Math.max(0,ly)+'px'});
+ const up=e=>{if(!ptr.has(e.pointerId))return;
+  if(ptr.size===1&&!moved&&e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest&&el.closest('#mapsvg [data-iso]');if(t)select(t.dataset.iso)}
+  ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(ptr.size===1){const [a]=[...ptr.values()];st={x:a.x,y:a.y,vx:vb.x,vy:vb.y}}if(!ptr.size){st=null;svg.classList.remove('drag')}};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ svg.addEventListener('pointerleave',()=>{if(!ptr.size)tip.hidden=true});
+ apply();
+}
+function groupsHTML(x){const g=x.groups,mn=Math.min(g.MS,g.RW,g.EN);
+ return `<div class="bars">${['MS','RW','EN'].map(k=>`<div class="bar${g[k]===mn?' weak':''}"><div class="lab2"><span>${GN[k]} <span class="muted">(${k==='MS'?40:k==='RW'?35:25}%)</span></span><span class="num">${f2(g[k])}${g[k]===mn?' · weakest':''}</span></div><div class="tr"><div class="fl" style="width:${g[k]/5*100}%"></div></div></div>`).join('')}</div>`}
+function ranksHTML(x){const n1=C.filter(y=>y.srank).length,n2=C.filter(y=>y.wrank).length;
+ return `<div class="ranks">${x.srank?`<span>On its own: <b>${x.srank}</b> of ${n1}</span>`:''}${x.wrank?`<span>World: <b>${x.wrank}</b> of ${n2}</span>`:''}${!x.gate?'<span>Not ranked</span>':''}</div>`}
+function select(iso){
+ const x=by[iso];if(!x)return;sel=iso;
+ document.querySelectorAll('#mapsvg .selc').forEach(n=>n.classList.remove('selc'));
+ document.querySelectorAll(`#mapsvg [data-iso="${iso}"]`).forEach(n=>{n.classList.add('selc');n.parentNode.appendChild(n)});
+ $('#mini').innerHTML=`${pill(x)}<h3>${esc(x.name)}</h3><div class="big num" style="margin-top:6px">${scoreTxt(x)}<small> / 100</small></div>${ranksHTML(x)}
+  ${x.status==='Through a door'?`<p class="small muted" style="margin-top:6px">${esc(x.status_note)}</p>`:''}${!x.gate?`<p class="small muted" style="margin-top:6px">${esc(x.gate_why)}</p>`:''}
+  ${groupsHTML(x)}<p style="margin-top:14px"><a class="btn" href="#country">See all 10 criteria</a></p>`;
+ $('#pick').value=x.name;
+ const g=x.groups,mn=Math.min(g.MS,g.RW,g.EN),plain=20*x.avg;
+ $('#card').innerHTML=`<h3>${esc(x.name)}</h3>${pill(x)}${x.status_note&&!['Through a door','Option'].includes(x.status)&&x.gate?`<p class="small muted" style="margin-top:6px">${esc(x.status_note)}</p>`:''}
+ <div class="score num">${scoreTxt(x)}<small> / 100</small></div>${!x.gate?`<p class="small muted">Before the gate it would score ${f1(x.pre)}</p>`:''}${ranksHTML(x)}
+ ${x.status==='Through a door'?`<p class="small" style="margin-top:6px">${esc(x.status_note)}</p>`:''}
+ <div class="gl"><b class="${x.gate?'y':'n'}" aria-hidden="true">${x.gate?'✓':'✕'}</b><span><b style="all:unset;font-weight:700">Gate (test 1):</b> ${esc(x.gate&&x.gate_why.startsWith('Passes')?'allowed and safe':x.gate_why)}</span></div>
+ ${groupsHTML(x)}
+ <div class="bridge num"><div><span>Plain weighted score (20 × ${f2(x.avg)})</span><span>${f1(plain)}</span></div><div><span>Margin of safety (weakest ${f2(mn)})</span><span>${(x.pre-plain>=0?'+':'')+f1(x.pre-plain)}</span></div>${!x.gate?'<div><span>Gate</span><span>× 0</span></div>':''}<div><span>Score</span><span>${scoreTxt(x)}</span></div></div>`;
+ $('#ctitle').textContent=`${x.name}: the 10 criteria`;
+ $('#csub').textContent=(x.source==='team'?'Team scores from our long list (deck appendix A1). ':'Scored by rule from global data (see Formula). ')+'Points = weight × score ÷ 5; they add up to the plain weighted score.';
+ $('#crit tbody').innerHTML=M.criteria.map(c=>{const v=x.scores[c.k];return `<tr><td><b>${esc(c.k)}</b> ${esc(c.name)}<br><span class="small muted">${esc(GN[c.group])}</span></td><td class="r num">${c.weight}</td><td class="nw"><span class="dots" aria-label="${v} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</span> <b class="num">${v}</b></td><td class="r num">${f1(c.weight*v/5)}</td><td class="small">${esc(x.why[c.k])}</td><td><span class="src ${x.source==='team'?'team':''}">${x.source==='team'?'Team':'Rule'}</span></td></tr>`}).join('')+
+ `<tr><td colspan="3"><b>Plain weighted score</b></td><td class="r num"><b>${f1(plain)}</b></td><td colspan="2" class="small muted">Then the margin of safety: ${f1(plain)} → ${f1(x.pre)}</td></tr>`;
+}
+function table(){
+ const q=$('#q').value.trim().toLowerCase(),fs=$('#fs').value,fr=$('#fr').value,so=$('#so').value;
+ const okF=x=>!fs||(fs==='own'?!!x.srank:fs==='Through'?x.status==='Through a door':fs==='Gate'?(!x.gate&&x.status!=='Already in'):fs==='In'?x.status==='Already in':x.status===fs);
+ let r=C.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(!fr||x.region===fr)&&okF(x));
+ const v=x=>so==='name'?x.name:so==='srank'?(x.srank??1e6+(100-(x.gate?x.uwf:-1))):so==='wrank'?(x.wrank??1e6):-x.groups[so];
+ r.sort((a,b)=>{const A=v(a),B=v(b);return (A<B?-1:A>B?1:0)||a.name.localeCompare(b.name)});
+ $('#count').textContent=`${r.length} of ${C.length} countries`;
+ $('#rank tbody').innerHTML=r.map(x=>`<tr data-iso="${esc(x.iso3)}" tabindex="0"><td class="r num">${x.srank??'·'}</td><td class="r num">${x.wrank??'·'}</td><td><i class="sq" style="background:${kind(x)==='Gate'?'repeating-linear-gradient(135deg,var(--gate) 0 1px,var(--none) 1px 5px)':fillOf(x)}"></i><b>${esc(x.name)}</b><br><span class="small muted">${esc(x.subregion)}</span></td><td>${pill(x)}</td><td class="r num">${f2(x.groups.MS)}</td><td class="r num">${f2(x.groups.RW)}</td><td class="r num">${f2(x.groups.EN)}</td><td class="r num"><b>${scoreTxt(x)}</b></td></tr>`).join('');
+}
+}
+</script>
+</body>
+</html>
